@@ -102,8 +102,6 @@
       if (!metaParts.includes(s)) metaParts.push(s);
     });
     if (metaParts.length) tdName.appendChild(el("div", "sub", metaParts.join(", ")));
-    const snips = (svc.checks || []).filter((c) => c.http && c.http.snippet).map((c) => c.http.snippet);
-    if (snips.length) tdName.appendChild(el("div", "sub mono", snips[0].slice(0, 60)));
     tr.appendChild(tdName);
 
     const tdEndpoint = el("td", "c-endpoint");
