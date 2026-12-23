@@ -1,0 +1,562 @@
+{
+ "generated_at": "2026-12-23T08:56:13+07:00",
+ "host": "HD",
+ "counts": {
+  "total": 15,
+  "active": 12,
+  "down": 3,
+  "ports": 13
+ },
+ "services": [
+  {
+   "id": "hermes-gateway",
+   "name": "Hermes Gateway (default)",
+   "kind": "gateway",
+   "ports": [
+    8642,
+    8644
+   ],
+   "endpoint": "http://127.0.0.1:8642",
+   "protocol": "HTTP REST + WebSocket",
+   "owner": "hermes gateway run --replace (python)",
+   "purpose": "Gateway đa kênh của Hermes: Telegram, webhook, api_server cho mọi profile (multiplex_profiles: true). 8642 = API/health, 8644 = webhook.",
+   "config": "~/AppData/Local/hermes/config.yaml",
+   "checks": [
+    {
+     "port": 8642,
+     "tcp": true,
+     "ms": 4.6,
+     "http": {
+      "url": "http://127.0.0.1:8642/health",
+      "status": 200,
+      "ms": 41.9,
+      "snippet": "{\"status\": \"ok\", \"platform\": \"hermes-agent\", \"version\": \"1.0.6\"}"
+     },
+     "label": "api",
+     "pid": 64816,
+     "process": "python.exe"
+    },
+    {
+     "port": 8644,
+     "tcp": true,
+     "ms": 0.6,
+     "http": {
+      "url": "http://127.0.0.1:8644/health",
+      "status": 200,
+      "ms": 16.7,
+      "snippet": "{\"status\": \"ok\", \"platform\": \"webhook\"}"
+     },
+     "label": "webhook",
+     "pid": 64816,
+     "process": "python.exe"
+    }
+   ],
+   "roles": [
+    "Telegram bots (6 profile)",
+    "webhook /homeassistant",
+    "api_server"
+   ],
+   "live_ports": [
+    8642,
+    8644
+   ],
+   "state": "active"
+  },
+  {
+   "id": "openclaw-gateway",
+   "name": "OpenClaw Gateway",
+   "kind": "gateway",
+   "ports": [
+    18789
+   ],
+   "endpoint": "http://127.0.0.1:18789",
+   "protocol": "HTTP + WebSocket (token auth)",
+   "owner": "openclaw gateway --port 18789 (node 26)",
+   "purpose": "Gateway OpenClaw (Control UI + kênh Zalo/zalouser), chạy durable từ Startup\\OpenClaw Gateway.vbs.",
+   "config": "~/.openclaw/openclaw.json",
+   "checks": [
+    {
+     "port": 18789,
+     "tcp": true,
+     "ms": 25.5,
+     "http": {
+      "url": "http://127.0.0.1:18789/",
+      "status": 200,
+      "ms": 6.4,
+      "snippet": "<!DOCTYPE html><html data-openclaw-control-ui-base-path=\"\" data-openclaw-terminal-enabled=\"true\" data-openclaw-control-ui-build-id=\"2026.12.14-release-2b74bd89e"
+     },
+     "label": "control ui",
+     "pid": 37256,
+     "process": "node.exe"
+    }
+   ],
+   "roles": [
+    "Zalo bot",
+    "Zalo personal",
+    "Control UI"
+   ],
+   "live_ports": [
+    18789
+   ],
+   "state": "active"
+  },
+  {
+   "id": "bifrost",
+   "name": "Bifrost LLM Gateway",
+   "kind": "gateway",
+   "ports": [
+    8090
+   ],
+   "endpoint": "http://127.0.0.1:8090",
+   "protocol": "HTTP (OpenAI-compatible)",
+   "owner": "bifrost-http.exe",
+   "purpose": "Gateway định tuyến LLM cục bộ — gom nhiều provider về một endpoint OpenAI-compatible.",
+   "config": "bifrost-http.exe (cấu hình nội bộ)",
+   "checks": [
+    {
+     "port": 8090,
+     "tcp": true,
+     "ms": 0.5,
+     "http": {
+      "url": "http://127.0.0.1:8090/",
+      "status": 200,
+      "ms": 1.2,
+      "snippet": "<!doctype html> <html lang=\"en\" suppressHydrationWarning> <head> <meta charset=\"UTF-8\" /> <link rel=\"icon\" type=\"image/x-icon\" href=\"/favicon.ico\" /> <meta name"
+     },
+     "label": "ui",
+     "pid": 51932,
+     "process": "bifrost-http.exe"
+    }
+   ],
+   "roles": [
+    "provider routing",
+    "OpenAI-compatible API"
+   ],
+   "live_ports": [
+    8090
+   ],
+   "state": "active"
+  },
+  {
+   "id": "cli-proxy-api",
+   "name": "CLI Proxy API (EasyCLIProxyAPI / CPA)",
+   "kind": "gateway",
+   "ports": [
+    8317
+   ],
+   "endpoint": "http://127.0.0.1:8317",
+   "protocol": "HTTP (OpenAI / Gemini / Claude compatible)",
+   "owner": "cli-proxy-api.exe (gui: EasyCLIProxyAPI.exe)",
+   "purpose": "Cầu nối tài khoản CLI (Codex/Claude/Gemini OAuth) ra API OpenAI-compatible, chọn tay qua cpa-gui.",
+   "config": "D:/EasyCLIProxyAPI-v0.2.12-Windows-amd64/cpa-core/config.yaml",
+   "checks": [
+    {
+     "port": 8317,
+     "tcp": true,
+     "ms": 0.5,
+     "http": {
+      "url": "http://127.0.0.1:8317/",
+      "status": 200,
+      "ms": 24.2,
+      "snippet": "{\"endpoints\":[\"POST /v1/chat/completions\",\"POST /v1/completions\",\"GET /v1/models\"],\"message\":\"CLI Proxy API Server\"}"
+     },
+     "label": "api",
+     "pid": 39768,
+     "process": "cli-proxy-api.exe"
+    }
+   ],
+   "roles": [
+    "OAuth CLI accounts → API",
+    "model alias"
+   ],
+   "live_ports": [
+    8317
+   ],
+   "state": "active"
+  },
+  {
+   "id": "lmstudio",
+   "name": "LM Studio Local Server",
+   "kind": "gateway",
+   "ports": [
+    1234
+   ],
+   "endpoint": "http://127.0.0.1:1234/v1",
+   "protocol": "HTTP (OpenAI-compatible)",
+   "owner": "LM Studio.exe (lmstudio)",
+   "purpose": "Server LLM cục bộ (GGUF/llama.cpp) — provider `lmstudio` cho Hermes, được keeper script giữ sống.",
+   "config": "~/.lmstudio",
+   "checks": [
+    {
+     "port": 1234,
+     "tcp": true,
+     "ms": 0.6,
+     "http": {
+      "url": "http://127.0.0.1:1234/v1/models",
+      "status": 200,
+      "ms": 1.6,
+      "snippet": "{ \"data\": [ { \"id\": \"mellum2-12b-a2.5b-instruct\", \"object\": \"model\", \"owned_by\": \"organization_owner\" }, { \"id\": \"qwen3.5-9b@q6_k\", \"object\": \"model\", \"owned_by"
+     },
+     "label": "models",
+     "pid": 21576,
+     "process": "LM Studio.exe"
+    }
+   ],
+   "roles": [
+    "local GGUF models",
+    "OpenAI-compatible /v1"
+   ],
+   "live_ports": [
+    1234
+   ],
+   "state": "active"
+  },
+  {
+   "id": "tba-local",
+   "name": "Telegram Bot API Local Server (Docker)",
+   "kind": "gateway",
+   "ports": [
+    8081,
+    8080
+   ],
+   "endpoint": "http://127.0.0.1:8081/bot",
+   "protocol": "HTTP Bot API (self-hosted)",
+   "owner": "tba-api-1 (telegram-bot-api) + tba-files-1 (nginx)",
+   "purpose": "Telegram Bot API tự host trong Docker — Hermes trỏ base_url về đây (8081 API, 8080 file/bot).",
+   "config": "docker compose (tba-api-1, tba-files-1)",
+   "checks": [
+    {
+     "port": 8081,
+     "tcp": true,
+     "ms": 0.5,
+     "http": {
+      "url": "http://127.0.0.1:8081/",
+      "status": 404,
+      "ms": 2.1,
+      "snippet": ""
+     },
+     "label": "bot api",
+     "pid": 29284,
+     "process": "com.docker.backend.exe"
+    },
+    {
+     "port": 8080,
+     "tcp": true,
+     "ms": 0.5,
+     "http": {
+      "url": "http://127.0.0.1:8080/",
+      "status": 404,
+      "ms": 2.5,
+      "snippet": ""
+     },
+     "label": "files",
+     "pid": 29284,
+     "process": "com.docker.backend.exe"
+    }
+   ],
+   "roles": [
+    "base_url http://127.0.0.1:8081/bot",
+    "file/bot"
+   ],
+   "live_ports": [
+    8081,
+    8080
+   ],
+   "state": "active"
+  },
+  {
+   "id": "epm-pyrevit",
+   "name": "pyRevit MCP Server",
+   "kind": "bridge",
+   "ports": [
+    8000
+   ],
+   "endpoint": "http://127.0.0.1:8000",
+   "protocol": "MCP (HTTP)",
+   "owner": "revit-mcp-server main.py --combined (python)",
+   "purpose": "Bridge MCP điều khiển Revit/pyRevit (routes 48884) — dùng khi cần thao tác pyRevit.",
+   "config": "~/revit-mcp-server",
+   "checks": [
+    {
+     "port": 8000,
+     "tcp": true,
+     "ms": 19.9,
+     "http": {
+      "url": "http://127.0.0.1:8000/",
+      "status": 404,
+      "ms": 4.0,
+      "snippet": ""
+     },
+     "label": "mcp",
+     "pid": 21312,
+     "process": "python.exe"
+    }
+   ],
+   "roles": [
+    "pyRevit routes",
+    "MCP tools"
+   ],
+   "live_ports": [
+    8000
+   ],
+   "state": "active"
+  },
+  {
+   "id": "aec-model-bridge",
+   "name": "AEC Model Bridge (panel server)",
+   "kind": "bridge",
+   "ports": [
+    8787
+   ],
+   "endpoint": "http://127.0.0.1:8787",
+   "protocol": "MCP (panel server, HTTP)",
+   "owner": "revit_mcp_server.panel_server (python)",
+   "purpose": "Panel server của AEC Model Bridge cho Revit; MCP server `aec-model-bridge` trong Hermes đang tắt (enabled: false), bật khi mở Revit.",
+   "config": "C:/ProgramData/AECModelBridge",
+   "checks": [
+    {
+     "port": 8787,
+     "tcp": true,
+     "ms": 10.7,
+     "http": {
+      "url": "http://127.0.0.1:8787/",
+      "status": 404,
+      "ms": 19.9,
+      "snippet": ""
+     },
+     "label": "panel",
+     "pid": 39212,
+     "process": "python.exe"
+    }
+   ],
+   "roles": [
+    "Revit model bridge",
+    "MCP (disabled in Hermes)"
+   ],
+   "live_ports": [
+    8787
+   ],
+   "state": "active"
+  },
+  {
+   "id": "revit-mcp-plugin",
+   "name": "Revit MCP Plugin Server (LuDattilo)",
+   "kind": "bridge",
+   "ports": [
+    8082
+   ],
+   "dynamic_port": true,
+   "endpoint": "127.0.0.1:8082 (tự dò 8080–8089, ghi mcp-port.txt)",
+   "protocol": "MCP (stdio) → TCP tới plugin C# trong Revit",
+   "owner": "node revit_mcp_plugin/Commands/RevitMCPCommandSet/server/build/index.js",
+   "purpose": "138 tool Revit qua plugin C# (Revit 2027). Cổng TCP chỉ mở khi Revit đang chạy.",
+   "config": "Autodesk/Revit/Addins/2027/revit_mcp_plugin",
+   "checks": [
+    {
+     "port": 8082,
+     "tcp": false,
+     "ms": 0.0,
+     "label": "plugin"
+    }
+   ],
+   "roles": [
+    "138 MCP tools",
+    "Revit 2027 addin"
+   ],
+   "live_ports": [],
+   "state": "down"
+  },
+  {
+   "id": "obsidian-local-rest",
+   "name": "Obsidian Local REST API (MCP)",
+   "kind": "bridge",
+   "ports": [
+    27124
+   ],
+   "endpoint": "https://127.0.0.1:27124/mcp/",
+   "protocol": "HTTPS + MCP",
+   "owner": "Obsidian.exe (plugin Local REST API)",
+   "purpose": "MCP server `obsidian` trong Hermes trỏ vào đây; chỉ sống khi Obsidian mở vault G:\\My Drive\\Obsidian.",
+   "config": "~/AppData/Local/hermes/config.yaml (mcp_servers.obsidian)",
+   "checks": [
+    {
+     "port": 27124,
+     "tcp": false,
+     "ms": 0.0,
+     "label": "rest api"
+    }
+   ],
+   "roles": [
+    "vault notes",
+    "MCP (lazy)"
+   ],
+   "live_ports": [],
+   "state": "down"
+  },
+  {
+   "id": "mcp-stdio",
+   "name": "MCP stdio bridges (Hermes quản lý)",
+   "kind": "bridge",
+   "ports": [],
+   "stdio": true,
+   "endpoint": "không mở cổng — Hermes spawn theo nhu cầu (lazy)",
+   "protocol": "MCP stdio",
+   "owner": "Hermes mcp_servers",
+   "purpose": "Các cầu công cụ chạy stdio, không có cổng: autocad (file_ipc), notebooklm, agentburn, blender (mcp-for-blender), revit-mcp; aec-model-bridge đang tắt.",
+   "config": "~/AppData/Local/hermes/config.yaml → mcp_servers",
+   "checks": [],
+   "roles": [
+    "autocad",
+    "notebooklm",
+    "agentburn",
+    "blender",
+    "revit-mcp"
+   ],
+   "live_ports": [],
+   "state": "active"
+  },
+  {
+   "id": "cf-tunnel-wetool",
+   "name": "Cloudflare Tunnel — wetool",
+   "kind": "tunnel",
+   "ports": [
+    20241
+   ],
+   "endpoint": "https://wetool.io.vn → http://localhost:4174",
+   "protocol": "Cloudflare Tunnel (cloudflared)",
+   "owner": "cloudflared tunnel --config ~/.cloudflared/wetool.yml run wetool",
+   "purpose": "Đưa WeTool (vite preview :4174) ra Internet qua tunnel f2b085ba; 20241 là cổng metrics.",
+   "config": "~/.cloudflared/wetool.yml",
+   "checks": [
+    {
+     "port": 20241,
+     "tcp": true,
+     "ms": 1.7,
+     "http": {
+      "url": "http://127.0.0.1:20241/metrics",
+      "status": 200,
+      "ms": 2.8,
+      "snippet": "# HELP build_info Build and version information # TYPE build_info gauge build_info{goversion=\"go1.26.8\",revision=\"2026-09-24T08:31 UTC\",type=\"\",version=\"2026.9."
+     },
+     "label": "metrics",
+     "pid": 15660,
+     "process": "cloudflared.exe"
+    }
+   ],
+   "roles": [
+    "wetool.io.vn",
+    "www.wetool.io.vn"
+   ],
+   "live_ports": [
+    20241
+   ],
+   "state": "active"
+  },
+  {
+   "id": "cf-tunnel-webim",
+   "name": "Cloudflare Tunnel — webim-app",
+   "kind": "tunnel",
+   "ports": [
+    4173
+   ],
+   "endpoint": "https://app.webim.vn → http://localhost:4173",
+   "protocol": "Cloudflare Tunnel (service hệ thống)",
+   "owner": "cloudflared service (cần admin để sửa)",
+   "purpose": "Đưa VisBIM (vite preview :4173) ra app.webim.vn; chỉ bật khi service/tunnel chạy.",
+   "config": "~/.cloudflared/config.yml",
+   "checks": [
+    {
+     "port": 4173,
+     "tcp": false,
+     "ms": 0.0,
+     "label": "local preview"
+    }
+   ],
+   "roles": [
+    "app.webim.vn"
+   ],
+   "live_ports": [],
+   "state": "down"
+  },
+  {
+   "id": "vite-preview",
+   "name": "Vite preview (WeTool / VisBIM)",
+   "kind": "infra",
+   "ports": [
+    4174,
+    4173
+   ],
+   "endpoint": "http://localhost:4174 · http://localhost:4173",
+   "protocol": "HTTP dev server",
+   "owner": "node vite preview (task WetoolApp / VisBIM)",
+   "purpose": "Bản build tĩnh đang được tunnel trỏ vào: 4174 = WeTool, 4173 = VisBIM.",
+   "config": "~/web-bim-studio",
+   "checks": [
+    {
+     "port": 4174,
+     "tcp": true,
+     "ms": 14.8,
+     "http": {
+      "url": "http://[::1]:4174/",
+      "status": 200,
+      "ms": 8.8,
+      "snippet": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\" /> <link rel=\"icon\" type=\"image/png\" href=\"/brands/wetool/favicon.png\" /> <link rel=\"apple-touch-i"
+     },
+     "label": "wetool",
+     "pid": 7236,
+     "process": "node.exe"
+    },
+    {
+     "port": 4173,
+     "tcp": false,
+     "ms": 0.0,
+     "label": "visbim"
+    }
+   ],
+   "roles": [
+    "dist-wetool",
+    "dist"
+   ],
+   "live_ports": [
+    4174
+   ],
+   "state": "active"
+  },
+  {
+   "id": "syncthing",
+   "name": "Syncthing",
+   "kind": "infra",
+   "ports": [
+    8384
+   ],
+   "endpoint": "http://127.0.0.1:8384",
+   "protocol": "HTTP UI + sync 22000",
+   "owner": "syncthing.exe",
+   "purpose": "Đồng bộ file giữa các máy (ứng dụng khác, không phải LLM gateway) — liệt kê cho đủ bản đồ dịch vụ cục bộ.",
+   "config": "~/.config/syncthing",
+   "checks": [
+    {
+     "port": 8384,
+     "tcp": true,
+     "ms": 15.1,
+     "http": {
+      "url": "http://127.0.0.1:8384/",
+      "status": 200,
+      "ms": 16.9,
+      "snippet": "<!DOCTYPE html> <!-- // Copyright (C) 2014 The Syncthing Authors. // // This Source Code Form is subject to the terms of the Mozilla Public // License, v. 2.0. "
+     },
+     "label": "ui",
+     "pid": 3444,
+     "process": "syncthing.exe"
+    }
+   ],
+   "roles": [
+    "file sync"
+   ],
+   "live_ports": [
+    8384
+   ],
+   "state": "active"
+  }
+ ]
+}

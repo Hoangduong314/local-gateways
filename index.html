@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateway &amp; Bridge cục bộ — bản đồ dịch vụ máy này</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Gateway &amp; Bridge cục bộ</h1>
+    <p class="sub" id="meta">Đang tải dữ liệu…</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tools">
+    <div class="filters" id="filters">
+      <button class="chip" data-kind="all">Tất cả</button>
+      <button class="chip" data-kind="gateway">Gateway</button>
+      <button class="chip" data-kind="bridge">Bridge</button>
+      <button class="chip" data-kind="tunnel">Tunnel</button>
+      <button class="chip" data-kind="infra">Hạ tầng</button>
+    </div>
+    <input id="search" type="search" placeholder="Tìm theo tên, cổng, tiến trình…" autocomplete="off">
+  </div>
+
+  <p class="note" id="note">
+    Ảnh chụp trạng thái tại thời điểm quét (<span id="hostname">—</span>). Trang tĩnh không gọi được
+    <code>127.0.0.1</code> từ HTTPS, nên trạng thái là số đo của lần quét gần nhất — chạy lại
+    <code>python scripts/scan.py</code> rồi push để cập nhật.
+  </p>
+
+  <section id="sections"></section>
+</main>
+
+<footer class="wrap foot">
+  <span id="foot">Nguồn: assets/services.json</span>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
