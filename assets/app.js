@@ -1,12 +1,7 @@
 (function () {
   "use strict";
 
-  const GROUPS = [
-    { kind: "gateway", label: "Gateway", hint: "cổng định tuyến LLM / bot / API" },
-    { kind: "bridge", label: "Bridge", hint: "cầu nối tới Revit, MCP, Obsidian…" },
-    { kind: "tunnel", label: "Tunnel", hint: "đưa dịch vụ cục bộ ra Internet" },
-    { kind: "infra", label: "Hạ tầng", hint: "server tĩnh, đồng bộ file" },
-  ];
+  const KIND_LABEL = { gateway: "Gateway", bridge: "Bridge", tunnel: "Tunnel", infra: "Hạ tầng" };
 
   const state = { data: null, kind: "all", query: "" };
 
@@ -48,7 +43,7 @@
     if (!q) return true;
     const hay = [
       svc.name,
-      svc.kind,
+      KIND_LABEL[svc.kind] || svc.kind,
       svc.endpoint,
       svc.owner,
       svc.purpose,
@@ -61,65 +56,73 @@
     return hay.includes(q);
   }
 
-  function portChip(check) {
-    const up = check.tcp;
-    const chip = el("span", "port " + (up ? "live" : "dead"));
-    chip.appendChild(document.createTextNode(":" + check.port));
-    if (up) {
-      const bits = [];
-      if (check.http && check.http.status) bits.push("HTTP " + check.http.status);
-      if (check.ms) bits.push(check.ms + "ms");
-      if (bits.length) chip.appendChild(el("small", null, " " + bits.join(" · ")));
+  function portCell(svc) {
+    const td = el("td", "c-ports");
+    const checks = svc.checks || [];
+    if (!checks.length) {
+      td.appendChild(el("span", "muted", svc.stdio ? "stdio" : "—"));
+      return td;
     }
-    chip.title = up
-      ? `${check.label || "port"}: đang mở${check.process ? " — " + check.process : ""}${check.pid ? " (PID " + check.pid + ")" : ""}`
-      : `${check.label || "port"}: đóng`;
-    return chip;
+    checks.forEach((ch) => {
+      const chip = el("span", "port " + (ch.tcp ? "live" : "dead"));
+      chip.appendChild(document.createTextNode(":" + ch.port));
+      if (ch.tcp) {
+        const bits = [];
+        if (ch.http && ch.http.status) bits.push("HTTP " + ch.http.status);
+        if (ch.ms) bits.push(ch.ms + "ms");
+        if (bits.length) chip.appendChild(el("small", null, " " + bits.join(" · ")));
+      }
+      chip.title = ch.tcp
+        ? `${ch.label || "port"}: đang mở${ch.process ? " — " + ch.process : ""}${ch.pid ? " (PID " + ch.pid + ")" : ""}`
+        : `${ch.label || "port"}: đóng`;
+      td.appendChild(chip);
+    });
+    return td;
   }
 
-  function row(key, value, mono) {
-    const r = el("div", "row");
-    r.appendChild(el("span", "k", key));
-    r.appendChild(el("span", "v" + (mono ? " mono" : ""), value));
-    return r;
-  }
-
-  function card(svc) {
-    const c = el("article", "card" + (svc.state === "down" ? " is-down" : ""));
-
-    const top = el("div", "card-top");
-    top.appendChild(el("h3", "name", svc.name));
-    const st = el("span", "state " + (svc.state === "active" ? "ok" : "down"));
+  function statusCell(svc) {
+    const td = el("td", "c-state");
+    const up = svc.state === "active";
+    const st = el("span", "state " + (up ? "ok" : "down"));
     st.appendChild(el("span", "dot"));
-    st.appendChild(document.createTextNode(svc.state === "active" ? (svc.stdio ? "sẵn sàng" : "đang chạy") : "không chạy"));
-    top.appendChild(st);
-    c.appendChild(top);
+    st.appendChild(document.createTextNode(up ? (svc.stdio ? "sẵn sàng" : "đang chạy") : "không chạy"));
+    td.appendChild(st);
+    return td;
+  }
 
-    c.appendChild(el("p", "purpose", svc.purpose));
+  function row(svc) {
+    const tr = el("tr", svc.state === "down" ? "is-down" : "");
+    tr.appendChild(statusCell(svc));
 
-    if (svc.checks && svc.checks.length) {
-      const ports = el("div", "ports");
-      svc.checks.forEach((ch) => ports.appendChild(portChip(ch)));
-      c.appendChild(ports);
-    }
-
-    const rows = el("div", "rows");
-    rows.appendChild(row("Endpoint", svc.endpoint, true));
-    rows.appendChild(row("Giao thức", svc.protocol));
-    rows.appendChild(row("Tiến trình", svc.owner));
-    rows.appendChild(row("Cấu hình", svc.config));
-    const live = (svc.checks || []).filter((c) => c.tcp && c.process).map((c) => `${c.process} (PID ${c.pid})`);
-    if (live.length) rows.appendChild(row("Đang giữ cổng", [...new Set(live)].join(", ")));
+    const tdName = el("td", "c-name");
+    tdName.appendChild(el("div", "name", svc.name));
+    const metaParts = [];
+    (svc.checks || []).filter((c) => c.tcp && c.process).forEach((c) => {
+      const s = `${c.process} (PID ${c.pid})`;
+      if (!metaParts.includes(s)) metaParts.push(s);
+    });
+    if (metaParts.length) tdName.appendChild(el("div", "sub", metaParts.join(", ")));
     const snips = (svc.checks || []).filter((c) => c.http && c.http.snippet).map((c) => c.http.snippet);
-    if (snips.length) rows.appendChild(row("Phản hồi", snips[0].slice(0, 120), true));
-    c.appendChild(rows);
+    if (snips.length) tdName.appendChild(el("div", "sub mono", snips[0].slice(0, 60)));
+    tr.appendChild(tdName);
 
-    if (svc.roles && svc.roles.length) {
-      const roles = el("div", "roles");
-      svc.roles.forEach((r) => roles.appendChild(el("span", "role", r)));
-      c.appendChild(roles);
-    }
-    return c;
+    const tdEndpoint = el("td", "c-endpoint");
+    tdEndpoint.appendChild(el("div", "mono", svc.endpoint));
+    tdEndpoint.appendChild(el("div", "sub", svc.protocol));
+    tr.appendChild(tdEndpoint);
+
+    tr.appendChild(portCell(svc));
+
+    const tdKind = el("td", "c-kind");
+    tdKind.appendChild(el("span", "kind kind-" + svc.kind, KIND_LABEL[svc.kind] || svc.kind));
+    tr.appendChild(tdKind);
+
+    const tdPurpose = el("td", "c-purpose");
+    tdPurpose.appendChild(el("div", null, svc.purpose));
+    tdPurpose.appendChild(el("div", "sub", svc.owner + " · " + svc.config));
+    tr.appendChild(tdPurpose);
+
+    return tr;
   }
 
   function render() {
@@ -127,31 +130,39 @@
     root.textContent = "";
     if (!state.data) return;
     const q = state.query.trim().toLowerCase();
-    let shown = 0;
 
-    GROUPS.forEach((g) => {
-      if (state.kind !== "all" && state.kind !== g.kind) return;
-      const items = state.data.services.filter((s) => s.kind === g.kind && matches(s, q));
-      if (!items.length) return;
-      shown += items.length;
+    const items = state.data.services
+      .filter((s) => (state.kind === "all" || s.kind === state.kind) && matches(s, q))
+      .sort((a, b) => (a.state === b.state ? 0 : a.state === "active" ? -1 : 1));
 
-      const sec = el("section", "sec");
-      const head = el("div", "sec-head");
-      head.appendChild(el("h2", null, g.label));
-      const active = items.filter((s) => s.state === "active").length;
-      head.appendChild(el("span", null, `${active}/${items.length} đang chạy · ${g.hint}`));
-      sec.appendChild(head);
-
-      const grid = el("div", "grid");
-      items.sort((a, b) => (a.state === b.state ? 0 : a.state === "active" ? -1 : 1));
-      items.forEach((s) => grid.appendChild(card(s)));
-      sec.appendChild(grid);
-      root.appendChild(sec);
-    });
-
-    if (!shown) {
+    if (!items.length) {
       root.appendChild(el("p", "empty", "Không có dịch vụ nào khớp bộ lọc / từ khoá."));
+      return;
     }
+
+    const wrap = el("div", "table-wrap");
+    const table = el("table", "svc");
+    const thead = el("thead");
+    const hr = el("tr");
+    [
+      ["Trạng thái", "c-state"],
+      ["Dịch vụ", "c-name"],
+      ["Endpoint / Giao thức", "c-endpoint"],
+      ["Cổng", "c-ports"],
+      ["Loại", "c-kind"],
+      ["Mục đích · tiến trình · cấu hình", "c-purpose"],
+    ].forEach(([t, cls]) => hr.appendChild(el("th", cls, t)));
+    thead.appendChild(hr);
+    table.appendChild(thead);
+
+    const tbody = el("tbody");
+    items.forEach((s) => tbody.appendChild(row(s)));
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    root.appendChild(wrap);
+
+    const shown = el("p", "shown", `Hiển thị ${items.length}/${state.data.services.length} dịch vụ`);
+    root.appendChild(shown);
   }
 
   function bind() {
